@@ -2087,9 +2087,9 @@ function ghSceneBody(e){if(!e)return '';let st=ghSceneState(e.id),h='',f='',id=e
  case 'F-warm1':case 'F-warm2':h=ghWarmBody(id);break;
  case 'F-choreo':h='<div class="gh-clue"><b>Lee Know</b><button class="gh-translate" aria-label="Translate instruction" onclick="this.parentElement.querySelector(&quot;.gh-ru&quot;).hidden=!this.parentElement.querySelector(&quot;.gh-ru&quot;).hidden">'+trIcon+'</button><p>Take two steps to the left, turn right, clap twice, then step back.</p><p class="gh-ru" hidden>Сделай два шага влево, повернись направо, хлопни два раза, затем шагни назад.</p></div><div class="gh-card-grid gh-choreo-grid">'+['NEXZ','ITZY','NMIXX'].map((x,i)=>'<button aria-label="'+safe(x+' choreography')+'" onclick="ghChoosePhysical('+jarg('F-choreo')+','+i+')">'+(ghAsset('f-'+x.toLowerCase())?'<img src="'+ghAsset('f-'+x.toLowerCase())+'" alt="'+safe(x+' choreography')+'">':'<b>'+x+'</b>')+'</button>').join('')+'</div>';break;
  case 'F-cupboard':h=ghSceneImg('dance-studio',[['Cupboard beside the mirror',63,30,36,31,'ghSceneDone("F-cupboard")'],['Mirror',0,30,62,31,'ghSceneWrong("The cupboard, next to the mirror.")']]);break;
- case 'F-collect':h=ghSceneImg('dance-studio',[],[['gift-f',69,52,25,11]]);f=b('Take Gift F','ghCollect("F","F-collect")','wide go');break;
+ case 'F-collect':h=ghSceneImg('dance-studio',[],[['gift-f',69,54.5,25,10]]);f=b('Take Gift F','ghCollect("F","F-collect")','wide go');break;
  case 'G-desk':h=ghSceneImg('recording-arrival-v44',[],[],1170/2532);f=b('Continue','ghSceneDone("G-desk")','wide go');break;
- case 'G-collect':h=ghSceneImg('gift-g-photo',[['Take Gift G',84.8,52,15.2,26,'ghCollect("G","G-collect")']]);break;
+ case 'G-collect':h=ghSceneImg('gift-g-photo',[['Take Gift G',84.8,52,15.2,26,'ghCollect("G","G-collect")']]);f=b('Take Gift G','ghCollect("G","G-collect")','wide go');break;
  case 'G-speaker':h='<div class="gh-clue"><b>Hyunjin · Forwarded message</b><p>Could you leave the speaker on the little table next to the armchair? I’ll connect it when I get there.</p></div><div class="gh-world-dialogue"><b>Changbin</b><p>I’ve got the speaker. What does he need me to do with it?</p></div>';f=['Drop it off at Jinnie’s studio and leave it on the little table next to the armchair','Set it up for him','Pick it up from the studio'].map((t,i)=>b(t,'ghSpeakerChoice('+i+')')).join('');break;
  case 'H-arrival':h=ghSceneImg('studio-before',[],[['studio-speaker',86.58,58.94,2.72,8.87]],1600/711)+ghWorldCard('CB06','Leave the heavy stuff to me. I mean, have you seen these arms?','Тяжёлое оставь мне. Ты вообще видел(а) эти руки?')+ghWorldCard('CB11','Oh, it’s my mum. I’ll be right back','О, это мама. Я сейчас вернусь.')+'<div class="gh-world-dialogue"><b>Changbin</b><p>Don’t lift anything heavy while I’m gone</p></div>';f=b('Look around the studio','ghSceneDone("H-arrival")','wide go');break;
  case 'H-shelf':h=ghSceneImg('h-shelf',[['Half-star sculpture',11,56,17,14,'ghChoosePhysical("H-shelf","h-gift")'],['Fan sculpture',48,45,14,14,'ghChoosePhysical("H-shelf","h-fan")'],['Crystal sculpture',32,30,17,14,'ghChoosePhysical("H-shelf","h-crystals")'],['Portrait',35,43,12,14,'ghPortrait()']]);f='';break;
@@ -2454,7 +2454,7 @@ const rideIds=['CB01','CB02'];let rideAudio=null,rideTimer=0,rideToken=0,rideAct
 function rideBridgeHere(){return page==='GiftScene'&&ghSceneCurrent()?.id==='F-ride'}
 function rideStop(){++rideToken;clearTimeout(rideTimer);if(rideAudio){rideAudio.pause();rideAudio=null}rideActive=false;main.classList.remove('v42-ride-scene')}
 const v42OldWorldCard=ghWorldCard;ghWorldCard=function(id,en,ru){if(ghSceneCurrent()?.id!=='F-ride'||!rideIds.includes(id))return v42OldWorldCard(id,en,ru);let v=GH_SOURCE.voices[id],st=ghSceneState('F-ride'),markup=assemblyVoice({asset:v.file,transcript:en,duration:v.duration},'ride-'+id);if(st.rideFallback?.includes(id))markup=markup.replace('class="assembly-transcript" hidden','class="assembly-transcript"');return '<div class="fin-voice-row ride-voice-row" data-ride="'+id+'">'+avatar(GHC)+'<div class="fin-voice-card"><b class="fin-speaker">Changbin</b><div class="fin-voice-inner">'+markup+'<button type="button" class="fin-translate" aria-label="Translate voice" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">'+trIcon+'</button><p class="fin-ru" hidden>'+safe(ru)+'</p></div></div></div>'}
-function rideUpdate(){if(!rideBridgeHere())return;main.classList.add('v42-ride-scene');let st=ghSceneState('F-ride'),n=st.rideDone||0;box.querySelectorAll('.ride-voice-row').forEach((el,i)=>el.hidden=i>n);let btn=box.querySelector('.gh-controls button');if(btn){btn.hidden=n<2;btn.disabled=n<2}}
+function rideUpdate(){if(!rideBridgeHere())return;main.classList.add('v42-ride-scene');let st=ghSceneState('F-ride'),n=st.rideDone||0;box.querySelectorAll('.ride-voice-row').forEach((el,i)=>el.hidden=i>n);let btn=box.querySelector('.gh-controls button');if(btn){btn.hidden=false;btn.disabled=n<2}}
 function ridePlayNext(){if(!rideBridgeHere()||rideActive)return;let st=ghSceneState('F-ride'),i=st.rideDone||0;if(i>=2){rideUpdate();return}rideActive=true;let id=rideIds[i],v=GH_SOURCE.voices[id],token=++rideToken,done=false;rideUpdate();function next(){if(done||token!==rideToken||!rideBridgeHere())return;done=true;clearTimeout(rideTimer);if(rideAudio){rideAudio.pause();rideAudio=null}rideActive=false;st.rideDone=i+1;ghSave();rideUpdate();ridePlayNext()}function fallback(){if(token!==rideToken||done)return;st.rideFallback??=[];if(!st.rideFallback.includes(id))st.rideFallback.push(id);let tx=box.querySelector('[data-ride="'+id+'"] .assembly-transcript');if(tx)tx.hidden=false;ghSave();clearTimeout(rideTimer);rideTimer=setTimeout(next,s.pace==='fast'?350:2400)}if(!full.settings.voice){rideTimer=setTimeout(next,s.pace==='fast'?350:Math.max(1800,v.duration*1000));return}try{let url=midAsset(v.file);if(!midMediaAudio(url))return fallback();stopAudio();rideAudio=new Audio(url);rideAudio.onended=next;rideAudio.onerror=fallback;rideAudio.play().catch(fallback);rideTimer=setTimeout(next,v.duration*1000+1200)}catch{fallback()}}
 const ridePrevView=view;view=function(p){if(!rideBridgeHere()||p!=='GiftScene')rideStop();let out=ridePrevView(p);if(rideBridgeHere()){rideUpdate();ridePlayNext()}return out};
 const ridePrevRender=ghRenderScene;ghRenderScene=function(){let out=ridePrevRender();if(rideBridgeHere()){rideUpdate();ridePlayNext()}else rideStop();return out};
@@ -2528,8 +2528,8 @@ const CH43_FINAL_RU='Сделай два шага влево, повернись
 function ch43Current(){let e=page==='GiftScene'?ghCurrent():null;return e&&CH43_TASKS.has(e.id)?e:null;}
 function ch43Progress(n){return '<div class="ch43-progress" aria-label="'+n+' of 3 actions selected">'+Array.from({length:3},(_,i)=>'<span class="'+(i<n?'done':'')+'"></span>').join('')+'</div>';}
 function ch43Warm(id,st){st.selected??=[];let n=st.selected.length;if(n===3)return '<div class="ch43-result" role="status"><h2>'+safe(id==='F-warm1'?'God’s Menu':'Back Door')+'</h2>'+fbtn('Continue','ghSceneDone('+jarg(id)+')','wide go')+'</div>';
- return '<div class="ch43-warm-board">'+ch43Progress(n)+'<div class="gh-warm-grid">'+GH_WARM_ICONS.map((k,i)=>'<button aria-label="Pictogram '+(i+1)+'" '+(st.selected.includes(k)?'disabled':'')+' onclick="ghWarmClick('+jarg(id)+','+jarg(k)+')"><img src="'+ghAsset('f-icon-'+k)+'" alt="Pictogram '+(i+1)+'"></button>').join('')+'</div></div>';}
-function ch43Final(){return '<div class="ch43-final-board" aria-label="Choreography board"><div class="gh-card-grid gh-choreo-grid">'+['NEXZ','ITZY','NMIXX'].map((x,i)=>'<button aria-label="'+safe(x+' choreography')+'" onclick="ghChoosePhysical('+jarg('F-choreo')+','+i+')"><img src="'+ghAsset('f-'+x.toLowerCase())+'" alt="'+safe(x+' choreography')+'"></button>').join('')+'</div></div>';}
+ return '<div class="ch43-warm-board">'+ch43TaskCard(id)+ch43Progress(n)+'<div class="gh-warm-grid">'+GH_WARM_ICONS.map((k,i)=>'<button aria-label="Pictogram '+(i+1)+'" '+(st.selected.includes(k)?'disabled':'')+' onclick="ghWarmClick('+jarg(id)+','+jarg(k)+')"><img src="'+ghAsset('f-icon-'+k)+'" alt="Pictogram '+(i+1)+'"></button>').join('')+'</div></div>';}
+function ch43Final(){return ch43TaskCard('F-choreo')+'<div class="ch43-final-board" aria-label="Choreography board"><div class="gh-card-grid gh-choreo-grid">'+['NEXZ','ITZY','NMIXX'].map((x,i)=>'<button aria-label="'+safe(x+' choreography')+'" onclick="ghChoosePhysical('+jarg('F-choreo')+','+i+')"><img src="'+ghAsset('f-'+x.toLowerCase())+'" alt="'+safe(x+' choreography')+'"></button>').join('')+'</div></div>';}
 const ch43SceneBase=ghSceneBody;ghSceneBody=function(e){if(!e||!CH43_TASKS.has(e.id))return ch43SceneBase(e);let st=ghSceneState(e.id),h=e.id==='F-choreo'?ch43Final():ch43Warm(e.id,st),err=st.error?'<div class="gh-feedback ch43-feedback" role="status">'+safe(st.error)+'</div>':'';
  return '<div class="gh-task"><small>'+safe(GH_STAGE_NAMES.F)+'</small><h2>'+safe(e.task)+'</h2>'+h+err+'</div>';};
 function ch43Translation(ru){return '<button class="gym-phone-tr" aria-label="Translate instruction" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">'+trIcon+'</button><div class="gym-phone-ru" hidden>'+ru+'</div>';}
@@ -3431,4 +3431,27 @@ if(changed)assemblyPersist()})();
 });
 
 
-</script></body></html>
+</script>
+<style>
+/* Display fixes: chat delivery paper, warm/choreo instruction card, ride button, short screens, finale header, letter viewer */
+.msg .v52-notification{display:block!important;width:min(230px,62vw)!important;max-width:100%!important}
+.msg .source:has(>.v52-notification){display:block}
+.v4-room-bottom .ch43-phone-task{margin:0 0 10px;text-align:left}
+.v42-ride-scene .gh-controls button:disabled{opacity:.55!important}
+main.fin-world-mode header{background:linear-gradient(#00000059,#0000 78%)!important}
+main.fin-world-mode header b{text-shadow:0 1px 6px #000c}
+main.fin-world-mode .fin-world-scroll{padding-top:118px!important}
+.fin-dialogues{gap:8px!important}
+.fin-voice-card{padding:4px 8px 6px!important}
+.fin-passive .fin-world-scroll{padding-top:118px!important}
+.mg-paper-view .mg-caption small{color:#cfd2e0!important}
+@media(max-height:700px){
+ .v4-overlay-room .v4-room-bottom{max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;justify-content:flex-start!important}
+ .v4-room-bottom{max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;justify-content:flex-start!important}
+ main.choreo-room .v4-overlay-room .v4-room-bottom{overflow-y:auto!important}
+ .v4-overlay-room:has(.gh-world-dialogue) .v4-room-bottom{gap:6px!important;padding-top:6px!important}
+ .v4-overlay-room .gh-world-dialogue{padding:7px 9px!important}
+ .v4-overlay-room .gh-world-dialogue>p{margin:3px 0!important;font-size:12px!important}
+}
+</style>
+</body></html>
