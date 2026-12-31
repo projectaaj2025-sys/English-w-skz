@@ -2089,7 +2089,7 @@ function ghSceneBody(e){if(!e)return '';let st=ghSceneState(e.id),h='',f='',id=e
  case 'F-cupboard':h=ghSceneImg('dance-studio',[['Cupboard beside the mirror',63,30,36,31,'ghSceneDone("F-cupboard")'],['Mirror',0,30,62,31,'ghSceneWrong("The cupboard, next to the mirror.")']]);break;
  case 'F-collect':h=ghSceneImg('dance-studio',[],[['gift-f',69,52,25,11]]);f=b('Take Gift F','ghCollect("F","F-collect")','wide go');break;
  case 'G-desk':h=ghSceneImg('recording-arrival-v44',[],[],1170/2532);f=b('Continue','ghSceneDone("G-desk")','wide go');break;
- case 'G-collect':h=ghSceneImg('gift-g-photo',[['Take Gift G',84.8,52,15.2,26,'ghCollect("G","G-collect")']]);break;
+ case 'G-collect':h=ghSceneImg('g-desk',[['Take the present',38,52,26,24,'ghCollect("G","G-collect")']],[['gift-g',40,54,22,20]]);f=b('Take Gift G','ghCollect("G","G-collect")','wide go');break;
  case 'G-speaker':h='<div class="gh-clue"><b>Hyunjin · Forwarded message</b><p>Could you leave the speaker on the little table next to the armchair? I’ll connect it when I get there.</p></div><div class="gh-world-dialogue"><b>Changbin</b><p>I’ve got the speaker. What does he need me to do with it?</p></div>';f=['Drop it off at Jinnie’s studio and leave it on the little table next to the armchair','Set it up for him','Pick it up from the studio'].map((t,i)=>b(t,'ghSpeakerChoice('+i+')')).join('');break;
  case 'H-arrival':h=ghSceneImg('studio-before',[],[['studio-speaker',86.58,58.94,2.72,8.87]],1600/711)+ghWorldCard('CB06','Leave the heavy stuff to me. I mean, have you seen these arms?','Тяжёлое оставь мне. Ты вообще видел(а) эти руки?')+ghWorldCard('CB11','Oh, it’s my mum. I’ll be right back','О, это мама. Я сейчас вернусь.')+'<div class="gh-world-dialogue"><b>Changbin</b><p>Don’t lift anything heavy while I’m gone</p></div>';f=b('Look around the studio','ghSceneDone("H-arrival")','wide go');break;
  case 'H-shelf':h=ghSceneImg('h-shelf',[['Half-star sculpture',11,56,17,14,'ghChoosePhysical("H-shelf","h-gift")'],['Fan sculpture',48,45,14,14,'ghChoosePhysical("H-shelf","h-fan")'],['Crystal sculpture',32,30,17,14,'ghChoosePhysical("H-shelf","h-crystals")'],['Portrait',35,43,12,14,'ghPortrait()']]);f='';break;
@@ -3430,5 +3430,24 @@ const state=fullV5Run().records?.CB?.state,unpacked=state?fullV5Unpack(state):nu
 if(changed)assemblyPersist()})();
 });
 
+/* V5.3 display fixes — keep gift G and the F-chapter boards inside the phone viewport. */
+const v53FocusBase=v52FocusScene;v52FocusScene=function(key,stage,flow,slot){v53FocusBase(key==='G-collect'?'G-collect-v53':key,stage,flow,slot)};
+(function(){const st=document.createElement('style');st.id='v53-display-fixes';st.textContent=`
+/* Gift G: the present sits on Chan's desk, so it is fully visible instead of a sliver at the screen edge. */
+.v4-room-art-slot>.gh-scene .gh-overlay[data-gh-asset="gift-g"]{object-fit:contain!important;filter:drop-shadow(0 7px 12px #00000055)}
+/* F-chapter choreography board: all three options must stay above the phone drawer. */
+.ch43-final-board{gap:4px!important;max-height:calc(100dvh - 250px);overflow:auto!important;scrollbar-width:none}
+.ch43-final-board .gh-choreo-grid{gap:5px!important}
+.ch43-final-board .gh-choreo-grid button{display:block!important}
+.ch43-final-board .gh-choreo-grid img{width:100%!important;height:min(180px,calc((100dvh - 350px) / 3))!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;margin:0 auto}
+.ch43-warm-board{max-height:calc(100dvh - 320px);overflow:auto!important;scrollbar-width:none}
+@media(max-height:700px){.ch43-final-board .gh-choreo-grid img{height:calc((100dvh - 310px) / 3)!important}}
+/* Scenes without hotspots (car ride, warm-up, choreography, speaker) read as rooms instead of blurred smears. */
+main.v4-physical-room .v4-room-bg.v4-room-overlay-bg{filter:brightness(.58) saturate(1.04)!important;transform:scale(1.02)!important}
+main.v4-physical-room.v42-ride-scene .v4-room-bg{filter:brightness(.62) saturate(1.02)!important;transform:scale(1.02)!important}
+/* The F-chapter practice instructions stay readable on the scene itself instead of only inside the phone drawer. */
+.v53-scene-clue{font-size:12.5px!important;line-height:1.35!important;color:#fdf8ee!important;background:#17161999;border-radius:11px;padding:7px 12px;margin:6px 0 2px!important;text-shadow:none!important;letter-spacing:.1px}
+`;document.head.appendChild(st)})();
+const v53SceneBodyBase=ghSceneBody;ghSceneBody=function(e){const html=v53SceneBodyBase(e);if(!e||!['F-warm1','F-warm2','F-choreo'].includes(e.id))return html;const txt=e.id==='F-choreo'?CH43_FINAL_CLUE:GH_WARM[e.id].actions.join(' → ');return html.replace('</h2>','</h2><p class="v53-scene-clue">'+safe(txt)+'</p>')};
 
 </script></body></html>
