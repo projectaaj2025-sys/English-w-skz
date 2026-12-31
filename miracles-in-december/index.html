@@ -2835,7 +2835,7 @@ function fullV5MaybeDessert(){let p=fullV5Run();if(!p.flags.felixDessertPending|
 function fullV5Sync(id,payload){let p=fullV5Run();if(!FULL_V5_NAMES[id]||p.active!==id||!payload||typeof payload!=='object')return false;let r=fullV5Rec(id);try{const extras=fullV5Frame?.contentWindow?.MID_MODULE?.assets?.();for(let [key,url] of Object.entries(extras||{}))if(midMediaImage(url)&&!fullV5Alias(id,key)){let a=fullV5Alias(id,url)||fullV5RememberData(id,url);if(a)FULL_V5_ASSET_KEYS[id][key]=a}}catch{};r.state=fullV5PackState(id,payload.state);fullV5ChatRows(id,payload);fullV5Gallery(id,payload.gallery);fullV5Words(payload.dictionary);fullV5Schedule(payload.schedules);fullV5Tasks(id,payload.tasks);Object.assign(r.flags,payload.flags||{});Object.assign(p.flags,payload.flags||{});if(payload.complete===true&&!r.completed){r.completed=true;r.completedAt=fullV5Clock(payload.clock);addUnique(rs().done,FULL_V5_NAMES[id][0]);}if(validDemoTime(payload.clock))s.flow.clock=fullV5Clock(payload.clock);fullV5MaybeDessert();assemblyPersist();return true;}
 function fullV5Hide(){if(fullV5Frame){try{fullV5Frame.contentWindow?.MID_MODULE?.pause?.()}catch{}fullV5Frame.hidden=true;fullV5Frame.style.display='none'}fullV5Shared=true;}
 function fullV5Destroy(){if(fullV5Frame){try{fullV5Frame.contentWindow?.MID_MODULE?.pause?.()}catch{}fullV5Frame.remove()}fullV5Frame=null;fullV5FrameId=null;fullV5Shared=false;}
-function fullV5Open(id,target){let p=fullV5Run();if(!FULL_V5_NAMES[id]||fullV5Launching)return false;let r=fullV5Rec(id);if(p.active&&p.active!==id)return false;p.active=id;fullV5PendingTarget=target||null;assemblyPersist();if(fullV5FrameId===id&&fullV5Frame){fullV5Shared=false;fullV5Frame.hidden=false;fullV5Frame.style.display='block';try{fullV5Frame.contentWindow?.MID_MODULE?.resume?.(id==='CB'?fullV5Context(id):target)}catch(e){console.error('Resume branch',e)}return true}fullV5Destroy();fullV5Launching=true;let iframe=document.createElement('iframe');iframe.className='mid-v5-branch';iframe.title=FULL_V5_NAMES[id][1];iframe.setAttribute('allow','autoplay');iframe.src=FULL_V5_MODULES[id];fullV5Frame=iframe;fullV5FrameId=id;let releaseLoadTimer=null;function releaseFailed(){if(fullV5Frame!==iframe)return;clearTimeout(releaseLoadTimer);fullV5Launching=false;fullV5Destroy();pop('<h3>Connection interrupted</h3><p>Your progress is saved. Try loading this scene again.</p>'+btn('Retry','dlg.close();fullV5Open('+jarg(id)+','+jarg(target||null)+')'))}iframe.addEventListener('load',()=>{clearTimeout(releaseLoadTimer);if(fullV5Frame!==iframe)return;fullV5Launching=false;try{if(!iframe.contentWindow?.MID_MODULE){releaseFailed();return}if(target)iframe.contentWindow.MID_MODULE.resume?.(id==='CB'?fullV5Context(id):target)}catch(e){console.error('Load scene',e);releaseFailed()}},{once:true});iframe.addEventListener('error',releaseFailed,{once:true});releaseLoadTimer=setTimeout(releaseFailed,30000);document.body.append(iframe);return true;}
+function fullV5Open(id,target){let p=fullV5Run();if(!FULL_V5_NAMES[id]||fullV5Launching)return false;let r=fullV5Rec(id);if(p.active&&p.active!==id)return false;p.active=id;fullV5PendingTarget=target||null;assemblyPersist();if(fullV5FrameId===id&&fullV5Frame){fullV5Shared=false;fullV5Frame.hidden=false;fullV5Frame.style.display='block';try{fullV5Frame.contentWindow?.MID_MODULE?.resume?.(id==='CB'?fullV5Context(id):target)}catch(e){console.error('Resume branch',e)}return true}fullV5Destroy();fullV5Launching=true;let iframe=document.createElement('iframe');iframe.className='mid-v5-branch';iframe.title=FULL_V5_NAMES[id][1];iframe.setAttribute('allow','autoplay');iframe.src=FULL_V5_MODULES[id];fullV5Frame=iframe;fullV5FrameId=id;let releaseLoadTimer=null;function releaseFailed(){if(fullV5Frame!==iframe)return;clearTimeout(releaseLoadTimer);fullV5Launching=false;fullV5Destroy();pop('<h3>Connection interrupted</h3><p>Your progress is saved. Try loading this scene again.</p>'+btn('Retry','dlg.close();fullV5Open('+jarg(id)+','+jarg(target||null)+')')+btn('Continue the story','dlg.close();v53LeaveBranch('+jarg(id)+')'))}iframe.addEventListener('load',()=>{clearTimeout(releaseLoadTimer);if(fullV5Frame!==iframe)return;fullV5Launching=false;try{if(!iframe.contentWindow?.MID_MODULE){releaseFailed();return}if(target)iframe.contentWindow.MID_MODULE.resume?.(id==='CB'?fullV5Context(id):target)}catch(e){console.error('Load scene',e);releaseFailed()}},{once:true});iframe.addEventListener('error',releaseFailed,{once:true});releaseLoadTimer=setTimeout(releaseFailed,30000);document.body.append(iframe);return true;}
 function fullV5OpenApp(id,target){if(fullV5Run().active!==id)return;fullV5Hide();if(target==='Settings'){menu();return}let q=({Home:D,Messages:C,Maps:M,Notes:N,Books:'Books',Dictionary:'Books',Calendar:'Calendar',Gallery:'Gallery',Progress:'Progress',History:'History'})[target]||target;view(q);}
 function fullV5InheritedAttachment(chat,j,who,text){let rows=s.log[chat]||[],at=j;if(rows[at]?.[1]!==who||rows[at]?.[2]!==text)at=rows.findIndex(r=>r[1]===who&&r[2]===text);if(at<0)return null;let m=assemblyRun().attachments[chat+at];if(!m)return null;let src=x=>midAsset(x)||'',byId=id=>{let r=rs().gallery.find(x=>x.id===id);return r?{url:src(r.asset),title:r.title}:null},photo=(x,title)=>{let a=String(x||'');let url=a.startsWith('assets/')?src(a):ghAsset(a);return url?{url,title:title||'Photo'}:null};if(m.kind==='delivery')return {photos:[{url:v52Art('delivery-en'),title:'Delivery notification'}]};if(m.kind==='group')return {photos:m.items.map(byId).filter(Boolean)};if(m.kind==='photoGroup'||m.kind==='moduleGroup')return {photos:m.items.map(x=>photo(x.asset,x.title)).filter(Boolean)};if(m.kind==='giftPhoto'||m.kind==='photo'||m.kind==='modulePhoto')return {photos:[photo(m.asset,m.title)].filter(Boolean)};if(m.kind==='voice'||m.kind==='moduleVoice')return {voice:{url:src(m.asset),text:m.transcript||''}};if(m.kind==='moduleWorkSchedule')return {list:{title:m.title,lines:m.events.map(x=>(x.time||[x.start,x.end].join('–'))+' · '+(x.title||x.task||''))},schedule:m};if(m.kind==='moduleList')return {list:{title:m.title,lines:m.lines}};if(m.kind==='moduleDictated')return {dictated:true};if(m.kind==='forwarded'||m.kind==='moduleForward')return {forward:{author:m.author||m.sender||'',text:m.text||text,photo:m.photo?photo(m.photo,'Photo'):null}};return null}
 window.MID_HOST={attachment:fullV5InheritedAttachment,context:fullV5Context,assets:fullV5Assets,sync:fullV5Sync,openApp:fullV5OpenApp,finish:(id,payload)=>fullV5Finish(id,payload)};
@@ -3448,6 +3448,129 @@ main.v4-physical-room.v42-ride-scene .v4-room-bg{filter:brightness(.62) saturate
 /* The F-chapter practice instructions stay readable on the scene itself instead of only inside the phone drawer. */
 .v53-scene-clue{font-size:12.5px!important;line-height:1.35!important;color:#fdf8ee!important;background:#17161999;border-radius:11px;padding:7px 12px;margin:6px 0 2px!important;text-shadow:none!important;letter-spacing:.1px}
 `;document.head.appendChild(st)})();
+/* V5.3 recovery: if a message delivery is orphaned (app reopened, tab suspended, lost timer),
+   nudge it instead of freezing the gift route, so the story keeps moving from chapter F onward. */
+(function(){
+ let snapshot='',since=Date.now();
+ const idle=()=>typeof typing==='undefined'||typing.hidden;
+ const same=(a,b)=>!!a&&!!b&&a[1]===b[1]&&a[2]===b[2];
+ function status(){
+  try{
+   if(typeof ghActive!=='function'||!ghActive())return null;
+   if(typeof fullV5Run==='function'&&fullV5Run().active)return {skip:true};
+   return {z:ghRun(),queue:(s.flow&&s.flow.q)||[],rowsOf:c=>((s.log&&s.log[c])||[])};
+  }catch(e){return null}
+ }
+ function tick(){
+  try{
+   // A branch scene can be hidden while the story waits for it - put a way back on the Home screen.
+   if(typeof fullV5Run==='function'&&typeof ghActive==='function'&&ghActive()){
+    const pa=fullV5Run();
+    if(pa.active&&fullV5Frame&&(fullV5Frame.hidden||fullV5Frame.style.display==='none')&&!dlg.open){
+     if(!pa.pending){pa.pending=pa.active;pa.pendingTarget=null;try{assemblyPersist()}catch(e){}}
+     const nm=(typeof FULL_V5_NAMES!=='undefined')&&FULL_V5_NAMES[pa.active];
+     if(nm&&notice.hidden){
+      notice.innerHTML=avatar(nm[0])+'<span class="noticeCopy"><small>MESSAGES<time>'+safe(s.flow.clock)+'</time></small><b>'+safe(nm[0])+'</b><span>Continue task · '+safe(nm[1])+'</span></span>';
+      notice.hidden=false;
+      notice.onclick=function(){try{fullV5Open(pa.active)}catch(e){}};
+     }
+     since=Date.now();return;
+    }
+   }
+   const st=status();if(!st){since=Date.now();return}
+   if(st.skip){since=Date.now();return}
+   const z=st.z;
+   const sig=[z.cursor,z.chapter,z.waiting?1:0,st.queue.length,Object.keys(s.log||{}).reduce((n,k)=>n+(s.log[k]||[]).length,0)].join('|');
+   if(sig!==snapshot){snapshot=sig;since=Date.now();return}
+   if(Date.now()-since<5000)return;
+   if(!idle()||(typeof dlg!=='undefined'&&dlg.open))return;
+   since=Date.now();
+   if(z.complete||z.handoff)return;
+   const w=z.waiting;
+   if(w){
+    const rows=st.rowsOf(w.chat);
+    if(same(rows[rows.length-1],w.row)){z.waiting=null;ghSave();ghPump();return}
+    if(st.queue.length&&same(st.queue[0][1],w.row)){deliver();return}
+    if(st.queue.length){deliver();return}
+    enqueue(w.chat,[w.row]);schedule();return;
+   }
+   if(st.queue.length){deliver();return}
+   if(page==='GiftScene'||typeof ghCurrent!=='function'||!ghCurrent())return;
+   // At the personal-branch gate the app waits for the player to tap the "new task" notice.
+   // If that notice is missing or was dismissed the story looks frozen - show the way forward again.
+   const pr=(typeof fullV5Run==='function')?fullV5Run():null;
+   if(pr&&!pr.active&&z.chapter==='F'&&ghCurrent().kind==='earlyG'){
+    const id=(typeof fullV5NextAtBoundary==='function')?fullV5NextAtBoundary():null;
+    if(id){
+     if(!pr.pending){pr.pending=id;pr.pendingTarget=null;if(typeof assemblyPersist==='function')assemblyPersist()}
+     if(notice.hidden&&typeof FULL_V5_NAMES!=='undefined'&&FULL_V5_NAMES[id]){
+      const nm=FULL_V5_NAMES[id];
+      notice.innerHTML=avatar(nm[0])+'<span class="noticeCopy"><small>MESSAGES<time>'+safe(s.flow.clock)+'</time></small><b>'+safe(nm[0])+'</b><span>New task · '+safe(nm[1])+'</span></span>';
+      notice.hidden=false;
+      notice.onclick=function(){try{fullV5Open(id)}catch(e){}};
+     }
+     return;
+    }
+   }
+   ghPump();
+  }catch(e){}
+ }
+ setInterval(tick,2000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{snapshot='';since=0},300)});
+})();
+/* V5.3: a personal-branch scene must never freeze the gift route.
+   If the player leaves a branch without finishing it (or the scene fails to load),
+   close the branch and continue the story instead of blocking every later chat. */
+window.v53LeaveBranch=function(id){
+ try{
+  const p=(typeof fullV5Run==='function')?fullV5Run():null;if(!p)return false;
+  if(id&&p.active&&p.active!==id)p.active=p.active;
+  const key=id||p.active;if(!key)return false;
+  const r=(typeof fullV5Rec==='function')?fullV5Rec(key):null;
+  if(r)r.exited=true;
+  p.active=null;p.pending=null;
+  if(typeof fullV5Destroy==='function')fullV5Destroy();
+  if(typeof assemblyPersist==='function')assemblyPersist();
+  setTimeout(function(){
+   try{
+    if(typeof ghActive==='function'&&ghActive())ghResume();
+    else if(typeof ghResume==='function')ghResume();
+   }catch(e){}
+  },60);
+  return true;
+ }catch(e){return false}
+};
+(function(){
+ const host=window.MID_HOST;if(!host||typeof host.finish!=='function')return;
+ const prevFinish=host.finish;
+ host.finish=function(id,payload){
+  let ok=false;
+  try{ok=prevFinish(id,payload)}catch(e){console.warn('Branch finish',e)}
+  if(ok)return ok;
+  try{
+   const p=(typeof fullV5Run==='function')?fullV5Run():null;
+   if(!p||p.active!==id)return ok;
+   // keep whatever the scene reported, then let the player out
+   if(payload&&typeof payload==='object'&&typeof fullV5Sync==='function'){try{fullV5Sync(id,payload)}catch(e){}}
+   window.v53LeaveBranch(id);
+  }catch(e){}
+  return ok;
+ };
+})();
+(function(){
+ let misses=0;
+ setInterval(function(){
+  try{
+   if(typeof fullV5Run!=='function')return;
+   const p=fullV5Run();
+   if(!p.active||fullV5Frame){misses=0;return}
+   if(typeof fullV5Launching!=='undefined'&&fullV5Launching)return;
+   if((typeof dlg!=='undefined'&&dlg.open)){misses=0;return}
+   // The player closed a scene that never loaded - let the story go on instead of waiting forever.
+   if(++misses>1){misses=0;window.v53LeaveBranch(p.active)}
+  }catch(e){}
+ },3500);
+})();
 const v53SceneBodyBase=ghSceneBody;ghSceneBody=function(e){const html=v53SceneBodyBase(e);if(!e||!['F-warm1','F-warm2','F-choreo'].includes(e.id))return html;const txt=e.id==='F-choreo'?CH43_FINAL_CLUE:GH_WARM[e.id].actions.join(' → ');return html.replace('</h2>','</h2><p class="v53-scene-clue">'+safe(txt)+'</p>')};
 
 </script></body></html>
